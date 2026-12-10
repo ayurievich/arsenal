@@ -1,35 +1,63 @@
 # Развёртывание и откат
 
-**Сейчас деплой не выполнять.** Сайт временно может открываться по IP; канонический домен — позже.
+Домен `okna-arsenal24.ru` подключён, сайт **открыт для индексации**
+(`NUXT_PUBLIC_INDEXABLE=true`). Деплой — `./deploy.sh '<password>'`.
 
-## До подключения домена
+## Важно про .env
 
-1. `NUXT_PUBLIC_INDEXABLE=false`
-2. `NUXT_PUBLIC_SITE_URL` не указывать IP (оставить пустым или тестовый URL с noindex)
-3. Canonical / JSON-LD / Sitemap не должны рекламировать IP
-4. Секреты только в env на сервере, не в git
-5. Ротировать Telegram-токен (ранее был в репозитории)
+`deploy.sh` при каждом деплое **перезатирает `.env` на сервере локальным
+`.env`**. Поэтому все значения (включая `NUXT_PUBLIC_INDEXABLE`) менять
+в локальном `.env`, а не на сервере — иначе следующий деплой откатит их назад.
 
-## Подключение домена
+Скрипт деплоя печатает значения не-секретных переменных и предупреждает,
+если `NUXT_PUBLIC_INDEXABLE != true` — сайт закроется от поисковиков.
 
-1. DNS A → IP сервера (apex + www)
-2. Nginx: proxy на `127.0.0.1:3000` ([nginx-arsenal.conf](../nginx-arsenal.conf))
-3. Certbot TLS
-4. HTTP → HTTPS
-5. Основной хост: apex `okna-arsenal24.ru`; www → 301 на apex
-6. При возможности IP → 301 на домен
-7. Env: `NUXT_PUBLIC_SITE_URL=https://okna-arsenal24.ru`, `NUXT_PUBLIC_INDEXABLE=true`, YM ID, Telegram
-8. `npm ci && npm run build && pm2 restart arsenal`
-9. Проверить canonical, robots, sitemap, JSON-LD, коды 200/301/404, аналитику
-10. Бэкап `.output` + nginx conf; откат: предыдущий релиз + `pm2 restart`
+Ключевые переменные локального `.env`:
 
-## После домена
+| Переменная | Значение |
+| --- | --- |
+| `NUXT_PUBLIC_SITE_URL` | `https://okna-arsenal24.ru` |
+| `NUXT_PUBLIC_INDEXABLE` | `true` (false → noindex + `Disallow: /` + пустой sitemap) |
+| `NUXT_PUBLIC_YANDEX_METRIKA_ID` | ID счётчика Метрики (пусто → аналитика не пишется) |
+| `TELEGRAM_BOT_TOKEN` | секрет, форма заявки |
 
-- Яндекс.Вебмастер + Google Search Console
-- Отправить Sitemap
-- Регион: Красноярск
-- Переобход главных URL
-- Следить за CWV, 404, дублями
+## Деплой
+
+```bash
+./deploy.sh '<password>'
+```
+
+Делает: `git reset --hard origin/main` → копирование `.env` → `npm ci` →
+`npm run build` → `pm2 restart arsenal` → проверка ключей env.
+
+## После деплоя — быстрая проверка
+
+```bash
+curl -s  https://okna-arsenal24.ru/robots.txt           # Allow: / + ссылка на sitemap
+curl -s  https://okna-arsenal24.ru/sitemap.xml | head   # непустой, все URL на apex
+curl -sI https://www.okna-arsenal24.ru/ | head -3       # 301 на https://okna-arsenal24.ru
+curl -s  https://okna-arsenal24.ru/ | grep -o 'noindex' # пусто = индексация открыта
+curl -sI https://okna-arsenal24.ru/netu/                # 404 (русская страница ошибки)
+```
+
+Статусы 200 ожидаются на `/`, `/uslugi`, всех `/uslugi/<slug>`, `/raboty`,
+`/faq`, `/company`, `/contacts`.
+
+## Nginx
+
+[nginx-arsenal.conf](../nginx-arsenal.conf): apex + www на 80/443, www → 301 на apex,
+HSTS (без `includeSubDomains`), `X-Content-Type-Options: nosniff`, catch-all `444`
+для запросов без нашего Host. Проверять конфиг до перезагрузки:
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot certificates   # сертификат должен покрывать apex и www
+```
+
+## Откат
+
+Прежний релиз: `git reset --hard <commit>` на сервере + `npm ci && npm run build &&
+pm2 restart arsenal`. `.env` при откате не трогать.
 
 ## Локальные команды
 
@@ -39,6 +67,5 @@ npm run dev
 npm run typecheck
 npm run build
 npm run preview
+npm run thumbs   # после добавления фото в public/works (docs/works-photos.md)
 ```
-
-Деплой (только после проверок): `./deploy.sh '<password>'` — обновить `HOST` в скрипте при смене IP.
