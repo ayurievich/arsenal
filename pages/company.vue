@@ -38,6 +38,26 @@
         </article>
       </div>
 
+      <div class="company-extra">
+        <h2>Кому и как работаем</h2>
+        <p>
+          Работаем с физическими и юридическими лицами: квартиры, балконы, частные дома, магазины,
+          офисы и производства. С юрлицами — договор, счёт и закрывающие документы, сроки фиксируем
+          в договоре. Оплата по предоплате 50–70%, остаток — после монтажа и приёмки.
+        </p>
+        <p>
+          Почему нам доверяют профиль: мы официальные партнёры Montblanc и Mako, а не перепродавцы —
+          профиль и фурнитуру получаем напрямую, окна собираем сами и монтируем своей бригадой.
+          Один специалист ведёт объект от звонка до сдачи, поэтому на монтаже не выясняется,
+          что «замерщик понял не так».
+        </p>
+      </div>
+
+      <div class="company-faq">
+        <h2>Коротко о главном</h2>
+        <ServiceFaq :items="miniFaq" />
+      </div>
+
       <div class="page__cta-bar">
         <p>
           Оставьте заявку — перезвоним и ответим на вопросы. Работаем с физическими и юридическими лицами.
@@ -45,10 +65,19 @@
         <AppButton href="/#form" variant="primary">Оставить заявку</AppButton>
       </div>
     </div>
+
+    <Map />
+
+    <ReviewsSection />
+
+    <JsonLd :data="crumbsSchema" />
   </section>
 </template>
 
 <script setup lang="ts">
+import Map from "~/components/home/map.vue";
+import { FAQ_ITEMS } from "~/data/faq";
+
 usePageSeo({
   title: "О компании | Окна Арсенал — Красноярск",
   description:
@@ -56,24 +85,18 @@ usePageSeo({
   path: "/company",
 });
 
-const siteUrl = useSiteUrl();
-if (siteUrl) {
-  useHead({
-    script: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Главная", item: absoluteUrl("/") },
-            { "@type": "ListItem", position: 2, name: "О компании", item: absoluteUrl("/company") },
-          ],
-        }),
-      },
-    ],
-  });
-}
+const MINI_FAQ_QUESTIONS = [
+  "Сколько занимает изготовление окон?",
+  "Какая оплата и рассрочка?",
+  "Какая гарантия на окна и монтаж?",
+];
+
+const miniFaq = FAQ_ITEMS.filter((item) => MINI_FAQ_QUESTIONS.includes(item.question));
+
+const crumbsSchema = breadcrumbSchema([
+  { label: "Главная", path: "/" },
+  { label: "О компании", path: "/company" },
+]);
 </script>
 
 <style scoped lang="scss">
@@ -180,6 +203,27 @@ h1 {
     &:last-child {
       border-bottom: 1px solid var(--color-border);
     }
+  }
+}
+
+.company-extra,
+.company-faq {
+  margin-top: 40px;
+  max-width: 68ch;
+
+  h2 {
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+    font-weight: 600;
+    color: var(--color-ink);
+    text-transform: none;
+  }
+
+  p {
+    margin: 0 0 14px;
+    color: var(--color-text-muted);
+    line-height: 1.6;
   }
 }
 

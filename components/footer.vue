@@ -7,7 +7,12 @@
           Остекление окон и балконов в Красноярске под ключ. Профили Montblanc, своё производство.
         </p>
       </div>
-      <a class="site-footer__phone" :href="`tel:${SITE.phoneTel}`">{{ SITE.phoneDisplay }}</a>
+      <a
+        class="site-footer__phone"
+        :href="`tel:${SITE.phoneTel}`"
+        @click="trackEvent('tel_click', { location: 'footer' })"
+        >{{ SITE.phoneDisplay }}</a
+      >
     </div>
 
     <div class="container site-footer__grid">
@@ -16,6 +21,15 @@
         <ul class="site-footer__list">
           <li v-for="item in NAV" :key="item.to">
             <NuxtLink :to="item.to">{{ item.label }}</NuxtLink>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="site-footer__title">Услуги</p>
+        <ul class="site-footer__list">
+          <li v-for="svc in SERVICES" :key="svc.slug">
+            <NuxtLink :to="`/uslugi/${svc.slug}`">{{ svc.name }}</NuxtLink>
           </li>
         </ul>
       </div>
@@ -60,6 +74,8 @@
 
 <script setup lang="ts">
 import { NAV, SITE } from "~/data/site";
+import { SERVICES } from "~/data/services";
+import { trackEvent } from "~/utils/analytics";
 
 const year = new Date().getFullYear();
 </script>
@@ -115,10 +131,14 @@ const year = new Date().getFullYear();
 
 .site-footer__grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--gap4);
 
-  @media (max-width: 700px) {
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 560px) {
     grid-template-columns: 1fr;
   }
 }

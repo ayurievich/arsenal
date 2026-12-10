@@ -11,11 +11,14 @@
 
       <ul class="services__list">
         <li v-for="(item, i) in HOME_SERVICES" :key="item.title" class="services__row">
-          <span class="services__num">0{{ i + 1 }}</span>
-          <span class="services__body">
-            <span class="services__title">{{ item.title }}</span>
-            <span class="services__text">{{ item.text }}</span>
-          </span>
+          <NuxtLink :to="item.to" class="services__link">
+            <span class="services__num">0{{ i + 1 }}</span>
+            <span class="services__body">
+              <span class="services__title">{{ item.title }}</span>
+              <span class="services__text">{{ item.text }}</span>
+            </span>
+            <span class="services__arrow" aria-hidden="true">→</span>
+          </NuxtLink>
         </li>
       </ul>
 
@@ -73,17 +76,33 @@ import { HOME_SERVICES } from "~/data/site";
 }
 
 .services__row {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.services__link {
   display: grid;
-  grid-template-columns: 72px 1fr;
+  grid-template-columns: 72px 1fr 40px;
   gap: 20px;
   align-items: center;
   padding: 28px 0;
-  border-bottom: 1px solid var(--color-border);
+  color: inherit;
+  text-decoration: none;
 
   @media (max-width: 640px) {
-    grid-template-columns: 48px 1fr;
+    grid-template-columns: 48px 1fr 28px;
     gap: 12px;
   }
+
+  &:hover .services__title,
+  &:focus-visible .services__title {
+    color: var(--color-accent);
+  }
+}
+
+.services__arrow {
+  text-align: right;
+  color: var(--color-accent);
+  font-size: 1.25rem;
 }
 
 .services__num {

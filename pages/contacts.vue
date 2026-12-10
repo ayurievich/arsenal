@@ -25,11 +25,33 @@
         </div>
       </div>
 
+      <div class="contacts-extra">
+        <h2>Как добраться</h2>
+        <p>
+          Производство и офис — {{ SITE.address }}. Заходить с образцами не обязательно: замерщик
+          сам привезёт профили и плёнки ламинации к вам на объект и покажет их при дневном свете.
+        </p>
+        <h2>Как быстро отвечаем</h2>
+        <p>
+          Звонки и сообщения {{ SITE.hours }} — отвечаем в рабочее время, обычно в течение
+          10–15 минут. Заявка с сайта приходит нам в Telegram и на почту: перезваниваем в тот же
+          рабочий день. Срочные вопросы — сразу по телефону.
+        </p>
+        <h2>Куда выезжаем на замер</h2>
+        <p>
+          Все районы Красноярска и пригороды: Солнечный, Взгорье, Элита, Дрокино, Устье, Овинный,
+          Сосновоборск, Дивногорск, Берёзовка, Минино. Замер бесплатный в любой точке города
+          и по ближайшему краю.
+        </p>
+      </div>
+
       <div class="page__cta">
         <AppButton href="/#form" variant="primary">Оставить заявку</AppButton>
       </div>
     </div>
     <Map />
+
+    <JsonLd :data="crumbsSchema" />
   </section>
 </template>
 
@@ -46,24 +68,10 @@ usePageSeo({
   path: "/contacts",
 });
 
-const siteUrl = useSiteUrl();
-if (siteUrl) {
-  useHead({
-    script: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Главная", item: absoluteUrl("/") },
-            { "@type": "ListItem", position: 2, name: "Контакты", item: absoluteUrl("/contacts") },
-          ],
-        }),
-      },
-    ],
-  });
-}
+const crumbsSchema = breadcrumbSchema([
+  { label: "Главная", path: "/" },
+  { label: "Контакты", path: "/contacts" },
+]);
 </script>
 
 <style scoped lang="scss">
@@ -144,6 +152,30 @@ h1 {
   font-weight: 600;
   color: var(--color-ink);
   word-break: break-word;
+}
+
+.contacts-extra {
+  margin-top: 36px;
+  max-width: 68ch;
+
+  h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-transform: none;
+
+    &:not(:first-child) {
+      margin-top: 28px;
+    }
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+  }
 }
 
 .page__cta {

@@ -6,36 +6,49 @@
       <h1>Вопросы об окнах ПВХ и монтаже</h1>
       <p class="page__lead">
         Ответы на частые вопросы о сроках, уходе, остеклении балконов, оплате и гарантии.
+        Не нашли свой вопрос — позвоните или напишите, ответим лично.
       </p>
 
-      <div class="faq-list">
-        <div
-          v-for="(item, index) in faqItems"
-          :key="index"
-          class="faq-item"
-          :class="{ 'is-open': openIndex === index }"
-        >
-          <h2 class="faq-item__heading">
-            <button
-              type="button"
-              class="faq-question"
-              :id="`faq-btn-${index}`"
-              :aria-expanded="openIndex === index"
-              :aria-controls="`faq-panel-${index}`"
-              @click="toggle(index)"
-            >
-              <span class="faq-question__text">{{ item.question }}</span>
-              <span class="faq-question__icon" aria-hidden="true">{{ openIndex === index ? "−" : "+" }}</span>
-            </button>
-          </h2>
+      <div v-for="group in groups" :key="group.category" class="faq-group">
+        <h2 class="faq-group__title">{{ group.category }}</h2>
+        <div class="faq-list">
           <div
-            :id="`faq-panel-${index}`"
-            role="region"
-            :aria-labelledby="`faq-btn-${index}`"
-            v-show="openIndex === index"
-            class="faq-answer"
+            v-for="item in group.items"
+            :key="item.question"
+            class="faq-item"
+            :class="{ 'is-open': openIndex === item.question }"
           >
-            <p>{{ item.answer }}</p>
+            <h3 class="faq-item__heading">
+              <button
+                type="button"
+                class="faq-question"
+                :id="`faq-btn-${item.question.slice(0, 12)}`"
+                :aria-expanded="openIndex === item.question"
+                :aria-controls="`faq-panel-${item.question.slice(0, 12)}`"
+                @click="toggle(item.question)"
+              >
+                <span class="faq-question__text">{{ item.question }}</span>
+                <span class="faq-question__icon" aria-hidden="true">{{
+                  openIndex === item.question ? "−" : "+"
+                }}</span>
+              </button>
+            </h3>
+            <div
+              :id="`faq-panel-${item.question.slice(0, 12)}`"
+              role="region"
+              :aria-labelledby="`faq-btn-${item.question.slice(0, 12)}`"
+              v-show="openIndex === item.question"
+              class="faq-answer"
+            >
+              <p>{{ item.answer }}</p>
+              <p v-if="item.services?.length" class="faq-answer__links">
+                Относится к:
+                <template v-for="(slug, i) in item.services" :key="slug">
+                  <span v-if="i > 0"> · </span>
+                  <NuxtLink :to="`/uslugi/${slug}`">{{ serviceName(slug) }}</NuxtLink>
+                </template>
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -44,121 +57,55 @@
         <AppButton href="/#form" variant="primary">Задать свой вопрос</AppButton>
       </div>
     </div>
+
+    <JsonLd :data="schemas" />
   </section>
 </template>
 
 <script setup lang="ts">
-const faqItems = [
-  {
-    question: "Сколько служат пластиковые окна?",
-    answer:
-      "При качественном монтаже и нормальной эксплуатации пластиковые окна служат 20–40 лет и больше. Гарантия производителя обычно 5–10 лет, мы даём гарантию 1 год на установку.",
-  },
-  {
-    question: "Как ухаживать за пластиковыми окнами?",
-    answer:
-      "Достаточно мыть рамы и стекло тёплой водой с мягким моющим средством. Резиновые уплотнители раз в год смазывайте силиконовой смазкой. Фурнитуру смазывайте раз в 1–2 года — это продлит срок службы.",
-  },
-  {
-    question: "Что такое тёплое и холодное остекление балкона?",
-    answer:
-      "Тёплое остекление — с 2–3 камерными стеклопакетами и утеплённым подоконником. Балкон становится продолжением комнаты. Холодное — с однокамерными стеклопакетами или без них. Подходит для защиты от осадков, но зимой будет холодно.",
-  },
-  {
-    question: "Сколько стоит установка пластикового окна?",
-    answer:
-      "Цена зависит от размера, количества створок и профиля. Одностворчатое окно — от 10 500 ₽, двустворчатое — от 12 900 ₽. Точный расчёт бесплатно при замере.",
-  },
-  {
-    question: "Какой профиль выбрать для окна?",
-    answer:
-      "Мы работаем с профилями Montblanc: Eco Line — экономичный, Lux Line — оптимальный для большинства, Multi Line — премиум с лучшей теплоизоляцией. Поможем подобрать под ваш бюджет и задачи.",
-  },
-  {
-    question: "Почему запотевают пластиковые окна?",
-    answer:
-      "Чаще всего из‑за высокой влажности и плохой вентиляции в комнате. Улучшите проветривание или установите приточный клапан. Если «плачут» стёкла между камерами — это брак, обращайтесь по гарантии.",
-  },
-  {
-    question: "Можно ли устанавливать окна зимой?",
-    answer:
-      "Да, монтаж пластиковых окон возможен при температуре до −15 °C. Используем зимнюю монтажную пену и соблюдаем технологию. Ограничение — сильный ветер и снегопад.",
-  },
-  {
-    question: "Как выбрать стеклопакет для шумоизоляции?",
-    answer:
-      "Для шумных улиц подойдут многослойные (триплекс) или толстые двухкамерные стеклопакеты. Разная толщина стёкол в камерах тоже снижает шум. Менеджер подберёт вариант под ваш объект.",
-  },
-  {
-    question: "Сколько занимает изготовление окон?",
-    answer:
-      "Изготовление занимает от 2 недель с момента замера и подтверждения заказа. Срок может меняться в зависимости от загрузки производства и сложности заказа. Точные сроки сообщим при оформлении.",
-  },
-  {
-    question: "Как проходит установка окон?",
-    answer:
-      "Замерщик приезжает бесплатно, снимает размеры и составляет смету. После подписания договора и предоплаты запускаем производство. В день монтажа бригада приезжает с готовыми окнами, демонтирует старые, устанавливает новые и выполняет отделку откосов.",
-  },
-  {
-    question: "Какая оплата и рассрочка?",
-    answer: "Работаем по предоплате 50–70% при заключении договора, остаток — после монтажа.",
-  },
-  {
-    question: "Есть ли доставка?",
-    answer:
-      "Да, доставка входит в стоимость «под ключ» и выполняется в день монтажа. Выезжаем по Красноярску и краю. Для удалённых объектов возможна отдельная договорённость.",
-  },
-  {
-    question: "Какая гарантия на окна и монтаж?",
-    answer:
-      "Гарантия на профиль и фурнитуру — по условиям производителя (обычно 5–10 лет). На монтаж мы даём гарантию 1 год.",
-  },
-];
+import { FAQ_ITEMS } from "~/data/faq";
+import { findService } from "~/data/services";
 
-const openIndex = ref<number | null>(null);
+const CATEGORY_ORDER = [
+  "Выбор и заказ",
+  "Монтаж и сроки",
+  "Цены и оплата",
+  "Эксплуатация и уход",
+  "Гарантии",
+] as const;
 
-function toggle(index: number) {
-  openIndex.value = openIndex.value === index ? null : index;
+const groups = CATEGORY_ORDER.map((category) => ({
+  category,
+  items: FAQ_ITEMS.filter((item) => item.category === category),
+})).filter((g) => g.items.length > 0);
+
+const openIndex = ref<string | null>(null);
+
+function toggle(question: string) {
+  openIndex.value = openIndex.value === question ? null : question;
+}
+
+function serviceName(slug: string) {
+  return findService(slug)?.name || slug;
 }
 
 usePageSeo({
-  title: "Вопрос-ответ об окнах ПВХ | Окна Арсенал — Красноярск",
+  title: "Вопросы об окнах ПВХ — ответы | Окна Арсенал, Красноярск",
   description:
-    "Ответы на популярные вопросы о пластиковых окнах и дверях: установка, уход, остекление балконов. ☎ +7 (962) 072-76-34",
+    "Ответы на популярные вопросы о пластиковых окнах и дверях: установка, уход, остекление балконов, цены и гарантия. ☎ +7 (962) 072-76-34",
   path: "/faq",
 });
 
-const siteUrl = useSiteUrl();
-useHead({
-  script: [
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faqItems.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: { "@type": "Answer", text: item.answer },
-        })),
-      }),
-    },
-    ...(siteUrl
-      ? [
-          {
-            type: "application/ld+json",
-            children: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Главная", item: absoluteUrl("/") },
-                { "@type": "ListItem", position: 2, name: "Вопрос-ответ", item: absoluteUrl("/faq") },
-              ],
-            }),
-          },
-        ]
-      : []),
-  ],
+const schemas = computed<Record<string, unknown>[]>(() => {
+  const list: Record<string, unknown>[] = [];
+  const faq = faqSchema(FAQ_ITEMS);
+  if (faq) list.push(faq);
+  const crumbs = breadcrumbSchema([
+    { label: "Главная", path: "/" },
+    { label: "Вопрос-ответ", path: "/faq" },
+  ]);
+  if (crumbs) list.push(crumbs);
+  return list;
 });
 </script>
 
@@ -195,6 +142,19 @@ h1 {
   color: var(--color-text-muted);
   max-width: 52ch;
   line-height: 1.55;
+}
+
+.faq-group {
+  margin-bottom: 36px;
+}
+
+.faq-group__title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-transform: none;
 }
 
 .faq-list {
@@ -252,6 +212,20 @@ h1 {
   max-width: 68ch;
   color: var(--color-text-muted);
   line-height: 1.6;
+}
+
+.faq-answer__links {
+  font-size: 0.9375rem;
+
+  a {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }
 
 .page__cta {

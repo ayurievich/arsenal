@@ -6,6 +6,8 @@
     <Services />
     <Turnkey />
     <WorksPreview />
+    <Reviews />
+    <Geo />
     <HowWorks />
     <FaqPreview />
     <FormSection />
@@ -20,6 +22,8 @@ import Problem from "~/components/home/problem.vue";
 import Services from "~/components/home/services.vue";
 import Turnkey from "~/components/home/turnkey.vue";
 import WorksPreview from "~/components/home/works-preview.vue";
+import Reviews from "~/components/ReviewsSection.vue";
+import Geo from "~/components/home/geo.vue";
 import HowWorks from "~/components/home/how-works.vue";
 import FaqPreview from "~/components/home/faq-preview.vue";
 import FormSection from "~/components/home/form-section.vue";
