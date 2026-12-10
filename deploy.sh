@@ -87,6 +87,11 @@ fi
 
 echo "==> Env keys on server:"
 grep -E '^[A-Z0-9_]+=' "$PROJECT_DIR/.env" | sed 's/=.*/=***/'
+echo "==> Indexing config (non-secret):"
+grep -E '^NUXT_PUBLIC_(INDEXABLE|SITE_URL)=' "$PROJECT_DIR/.env" || echo "NUXT_PUBLIC_INDEXABLE / NUXT_PUBLIC_SITE_URL не заданы"
+if ! grep -qE '^NUXT_PUBLIC_INDEXABLE=(true|1)$' "$PROJECT_DIR/.env"; then
+  echo "ВНИМАНИЕ: NUXT_PUBLIC_INDEXABLE != true — сайт будет ЗАКРЫТ от поисковиков (noindex + robots Disallow: /)."
+fi
 
 echo "==> Установка зависимостей и сборка..."
 npm install
