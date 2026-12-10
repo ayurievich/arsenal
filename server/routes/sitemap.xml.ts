@@ -1,3 +1,5 @@
+import { SERVICES } from "~/data/services";
+
 function isIndexableConfig(config: ReturnType<typeof useRuntimeConfig>) {
   const siteUrl = String(config.public.siteUrl || "").replace(/\/$/, "");
   const flag = String(config.public.indexable ?? "").toLowerCase();
@@ -6,16 +8,19 @@ function isIndexableConfig(config: ReturnType<typeof useRuntimeConfig>) {
   return Boolean(enabled && siteUrl && !/^\d+\.\d+\.\d+\.\d+/.test(host));
 }
 
-const INDEXABLE_PATHS = [
-  "/",
-  "/uslugi",
-  "/raboty",
-  "/company",
-  "/faq",
-  "/contacts",
-  "/privacy",
-  "/cookies",
-] as const;
+/**
+ * Реальные даты содержательного обновления страниц — не `new Date()`,
+ * иначе lastmod меняется при каждом запросе и ничего не значит.
+ * /privacy и /cookies в sitemap не нужны: они index,follow, но не целевые.
+ */
+const CORE_PATHS: { path: string; lastmod: string; priority: string }[] = [
+  { path: "/", lastmod: "2026-12-10", priority: "1.0" },
+  { path: "/uslugi", lastmod: "2026-12-10", priority: "0.9" },
+  { path: "/raboty", lastmod: "2026-12-10", priority: "0.8" },
+  { path: "/faq", lastmod: "2026-12-10", priority: "0.8" },
+  { path: "/company", lastmod: "2026-12-10", priority: "0.7" },
+  { path: "/contacts", lastmod: "2026-12-10", priority: "0.7" },
+];
 
 export default defineEventHandler((event) => {
   const config = useRuntimeConfig();
@@ -29,12 +34,21 @@ export default defineEventHandler((event) => {
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n`;
   }
 
-  const lastmod = new Date().toISOString().slice(0, 10);
-  const urls = INDEXABLE_PATHS.map((path) => {
-    const loc = path === "/" ? `${siteUrl}/` : `${siteUrl}${path}`;
-    const priority = path === "/" ? "1.0" : "0.8";
-    return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority}</priority>\n  </url>`;
-  }).join("\n");
+  const entries = [
+    ...CORE_PATHS.map((p) => ({ ...p, loc: p.path === "/" ? `${siteUrl}/` : `${siteUrl}${p.path}` })),
+    ...SERVICES.map((svc) => ({
+      loc: `${siteUrl}/uslugi/${svc.slug}`,
+      lastmod: svc.updatedAt,
+      priority: "0.9",
+    })),
+  ];
+
+  const urls = entries
+    .map(
+      (e) =>
+        `  <url>\n    <loc>${e.loc}</loc>\n    <lastmod>${e.lastmod}</lastmod>\n    <priority>${e.priority}</priority>\n  </url>`,
+    )
+    .join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 });

@@ -5,33 +5,60 @@
       <p class="page__label">Услуги</p>
       <h1>Услуги по остеклению в Красноярске</h1>
       <p class="page__lead">
-        Остекление квартир, балконов, домов и объектов. Подберём профиль Montblanc и рассчитаем стоимость на бесплатном замере.
+        Остекление квартир, балконов, домов и объектов. Подберём профиль Montblanc и рассчитаем
+        стоимость на бесплатном замере. По каждому направлению — отдельная страница с ценами,
+        примерами и ответами на вопросы.
       </p>
 
-      <ul class="service-list">
-        <li
-          v-for="(item, i) in services"
-          :id="item.id"
-          :key="item.id"
-          class="service-list__item"
-        >
-          <span class="service-list__num">0{{ i + 1 }}</span>
-          <div class="service-list__body">
-            <h2>{{ item.title }}</h2>
-            <p>{{ item.desc }}</p>
-          </div>
+      <ul class="service-grid">
+        <li v-for="svc in SERVICES" :key="svc.slug">
+          <NuxtLink :to="`/uslugi/${svc.slug}`" class="service-card">
+            <h2 class="service-card__title">{{ svc.name }}</h2>
+            <p class="service-card__text">{{ svc.teaser }}</p>
+            <span class="service-card__link">Подробнее →</span>
+          </NuxtLink>
         </li>
       </ul>
+
+      <h2 class="price-heading">Как складывается стоимость</h2>
+      <div class="price-panel">
+        <article class="price-block">
+          <h3>1. Замер и размеры</h3>
+          <p>
+            Цена считается по фактическим размерам проёма — поэтому первый шаг всегда бесплатный
+            выезд замерщика, а не «цена за метр» из интернета.
+          </p>
+        </article>
+        <article class="price-block">
+          <h3>2. Профиль и стеклопакет</h3>
+          <p>
+            Montblanc Eco Line, Lux Line или Multi Line; одно-, двухкамерный стеклопакет или
+            триплекс для шумных улиц. Одностворчатое окно — от 10 500 ₽, двустворчатое —
+            от 12 900 ₽.
+          </p>
+        </article>
+        <article class="price-block">
+          <h3>3. Комплектация под ключ</h3>
+          <p>
+            Подоконники, откосы, фурнитура, ламинация, демонтаж и вывоз мусора. Фиксируем состав
+            в смете до начала работ — итог не меняется.
+          </p>
+        </article>
+      </div>
 
       <div class="page__cta">
         <AppButton href="/#form" variant="primary">Бесплатный замер</AppButton>
         <AppButton to="/contacts" variant="secondary">Контакты</AppButton>
       </div>
     </div>
+
+    <JsonLd :data="crumbsSchema" />
   </section>
 </template>
 
 <script setup lang="ts">
+import { SERVICES } from "~/data/services";
+
 usePageSeo({
   title: "Услуги по остеклению в Красноярске | Окна Арсенал",
   description:
@@ -39,57 +66,10 @@ usePageSeo({
   path: "/uslugi",
 });
 
-const siteUrl = useSiteUrl();
-if (siteUrl) {
-  useHead({
-    script: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Главная", item: absoluteUrl("/") },
-            { "@type": "ListItem", position: 2, name: "Услуги", item: absoluteUrl("/uslugi") },
-          ],
-        }),
-      },
-    ],
-  });
-}
-
-const services = [
-  {
-    id: "kvartiry",
-    title: "Квартиры и балконы",
-    desc: "Пластиковые окна ПВХ, тёплое и холодное остекление балконов и лоджий, замена старых окон.",
-  },
-  {
-    id: "doma",
-    title: "Частные дома",
-    desc: "Панорамные окна, остекление террас и веранд.",
-  },
-  {
-    id: "dveri",
-    title: "Двери ПВХ",
-    desc: "Изготовление и установка пластиковых дверей под ключ.",
-  },
-  {
-    id: "laminaciya",
-    title: "Ламинация",
-    desc: "Окна и двери с ламинацией в цвет и текстуру под ваш интерьер.",
-  },
-  {
-    id: "proizvodstva",
-    title: "Производства",
-    desc: "Остекление цехов, складов, офисов и торговых площадей.",
-  },
-  {
-    id: "zamer",
-    title: "Бесплатный замер",
-    desc: "Выезд замерщика, размеры и предварительная смета без оплаты.",
-  },
-];
+const crumbsSchema = breadcrumbSchema([
+  { label: "Главная", path: "/" },
+  { label: "Услуги", path: "/uslugi" },
+]);
 </script>
 
 <style scoped lang="scss">
@@ -128,53 +108,119 @@ h1 {
   font-size: 1.0625rem;
 }
 
-.service-list {
+.service-grid {
   list-style: none;
-  margin: 0;
+  margin: 0 0 48px;
   padding: 0;
-  border-top: 1px solid var(--color-border);
-}
-
-.service-list__item {
   display: grid;
-  grid-template-columns: 64px 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--color-border);
-  scroll-margin-top: calc(var(--header-h) + 16px);
 
-  @media (max-width: 560px) {
-    grid-template-columns: 44px 1fr;
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
   }
 }
 
-.service-list__num {
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  color: var(--color-warm);
-  padding-top: 4px;
+.service-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  text-decoration: none;
+  transition: border-color var(--motion-base) ease, transform var(--motion-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
 }
 
-.service-list__body h2 {
-  margin: 0 0 6px;
+.service-card__title {
+  margin: 0 0 10px;
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-size: 1.15rem;
   font-weight: 600;
   color: var(--color-ink);
   text-transform: none;
 }
 
-.service-list__body p {
-  margin: 0;
+.service-card__text {
+  margin: 0 0 16px;
   color: var(--color-text-muted);
   line-height: 1.5;
-  max-width: 58ch;
+  font-size: 0.9375rem;
+  flex: 1;
+}
+
+.service-card__link {
+  color: var(--color-accent);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.price-heading {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-transform: none;
+}
+
+.price-panel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  margin-bottom: 32px;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.price-block {
+  padding: 24px;
+  border-right: 1px solid var(--color-border);
+
+  &:last-child {
+    border-right: 0;
+  }
+
+  @media (max-width: 860px) {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  h3 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.55;
+    font-size: 0.9375rem;
+  }
 }
 
 .page__cta {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 32px;
 }
 </style>

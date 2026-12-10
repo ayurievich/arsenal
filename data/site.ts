@@ -29,27 +29,52 @@ export const HOME_SERVICES = [
   {
     title: "Квартиры и балконы",
     text: "Окна ПВХ, тёплое и холодное остекление балконов и лоджий.",
-    to: "/uslugi#kvartiry",
+    to: "/uslugi/okna-pvh-v-kvartiru",
     icon: "Building2",
   },
   {
     title: "Частные дома",
     text: "Панорамные окна, остекление террас и веранд.",
-    to: "/uslugi#doma",
+    to: "/uslugi/okna-v-dom",
     icon: "Home",
   },
   {
     title: "Двери и ламинация",
     text: "Пластиковые двери и окна с ламинацией под ваш интерьер.",
-    to: "/uslugi#dveri",
+    to: "/uslugi/vhodnye-gruppy",
     icon: "DoorOpen",
   },
   {
     title: "Производства и объекты",
     text: "Остекление цехов, складов, офисов и торговых площадей.",
-    to: "/uslugi#proizvodstva",
+    to: "/uslugi/osteklenie-proizvodstv",
     icon: "Factory",
   },
+] as const;
+
+/** География работ: полный список — только на главной (секция «Где работаем») */
+export const CITY_DISTRICTS = [
+  "Центральный",
+  "Адмиралтейский",
+  "Железнодорожный",
+  "Октябрьский",
+  "Советский",
+  "Кировский",
+  "Ленинский",
+  "Свердловский",
+] as const;
+
+export const CITY_SUBURBS = [
+  "Солнечный",
+  "Взгорье",
+  "Элита",
+  "Дрокино",
+  "Устье",
+  "Овинный",
+  "Сосновоборск",
+  "Дивногорск",
+  "Берёзовка",
+  "Минино",
 ] as const;
 
 export const KEY_STEPS = [
