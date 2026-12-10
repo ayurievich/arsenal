@@ -28,6 +28,11 @@
 <script setup lang="ts">
 import { SITE } from "~/data/site";
 
+// iframe карты грузится с yandex.ru — заранее поднимем соединение
+useHead({
+  link: [{ rel: "preconnect", href: "https://yandex.ru", crossorigin: "" }],
+});
+
 const [lat, lon] = SITE.mapCoords;
 const mapEmbedUrl = `https://yandex.ru/map-widget/v1/?ll=${lon}%2C${lat}&z=16&pt=${lon},${lat},pm2dbl&l=map`;
 const mapOpenUrl = `https://yandex.ru/maps/?ll=${lon}%2C${lat}&z=16&pt=${lon},${lat}`;

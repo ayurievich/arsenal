@@ -18,14 +18,19 @@
       </nav>
 
       <div class="site-header__actions">
-        <a class="site-header__phone" :href="`tel:${SITE.phoneTel}`">{{ SITE.phoneDisplay }}</a>
+        <a
+          class="site-header__phone"
+          :href="`tel:${SITE.phoneTel}`"
+          @click="trackEvent('tel_click', { location: 'header' })"
+          >{{ SITE.phoneDisplay }}</a
+        >
         <AppButton class="site-header__cta" href="/#form" variant="primary">Заявка</AppButton>
         <button
           type="button"
           class="site-header__burger"
           :aria-expanded="menuOpen"
           aria-controls="mobile-nav"
-          aria-label="Открыть меню"
+          :aria-label="menuOpen ? 'Закрыть меню' : 'Открыть меню'"
           @click="toggleMenu"
         >
           <span /><span /><span />
@@ -63,7 +68,11 @@
         >
           {{ item.label }}
         </NuxtLink>
-        <a class="site-header__drawer-link" :href="`tel:${SITE.phoneTel}`" @click="closeMenu">
+        <a
+          class="site-header__drawer-link"
+          :href="`tel:${SITE.phoneTel}`"
+          @click="[closeMenu(), trackEvent('tel_click', { location: 'drawer' })]"
+        >
           {{ SITE.phoneDisplay }}
         </a>
         <AppButton href="/#form" variant="primary" block @click="closeMenu">Бесплатный замер</AppButton>
@@ -74,6 +83,7 @@
 
 <script setup lang="ts">
 import { NAV, SITE } from "~/data/site";
+import { trackEvent } from "~/utils/analytics";
 
 const route = useRoute();
 const menuOpen = ref(false);
