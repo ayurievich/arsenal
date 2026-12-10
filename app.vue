@@ -6,6 +6,7 @@
 
 <script setup lang="ts">
 import { SITE } from "~/data/site";
+import { SERVICES } from "~/data/services";
 
 const config = useRuntimeConfig();
 const indexable = useIsIndexable();
@@ -13,6 +14,15 @@ const siteUrl = useSiteUrl();
 
 useHead({
   link: [
+    { rel: "preconnect", href: "https://fonts.googleapis.com" },
+    { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
+    {
+      rel: "stylesheet",
+      href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
+    },
+    ...(config.public.yandexMetrikaId
+      ? [{ rel: "preconnect", href: "https://mc.yandex.ru" }]
+      : []),
     { rel: "icon", type: "image/svg+xml", href: "/fav/favicon.svg?v=2" },
     { rel: "icon", type: "image/png", sizes: "32x32", href: "/fav/favicon-32.png?v=2" },
     { rel: "shortcut icon", href: "/fav/favicon.ico?v=2" },
@@ -46,9 +56,11 @@ useHead({
                   "@type": ["Organization", "LocalBusiness"],
                   "@id": `${siteUrl}/#organization`,
                   url: siteUrl,
-                  name: "Окна Арсенал",
-                  brand: { "@type": "Brand", name: "Окна Арсенал" },
+                  name: SITE.name,
+                  brand: { "@type": "Brand", name: SITE.name },
                   alternateName: "Арсенал",
+                  image: absoluteUrl("/og-image.jpg"),
+                  logo: absoluteUrl("/fav/favicon.png"),
                   address: {
                     "@type": "PostalAddress",
                     streetAddress: "Затонская улица, 44/2",
@@ -69,14 +81,33 @@ useHead({
                     "https://yandex.ru/maps/org/arsenal/170560753128/",
                     "https://2gis.ru/krasnoyarsk/firm/70000001096841792",
                   ],
-                  telephone: "+7 (962) 072-76-34",
-                  email: "yuri6464@mail.ru",
-                  openingHours: "Mo-Fr 09:00-18:00",
+                  telephone: SITE.phoneTel,
+                  email: SITE.email,
+                  openingHoursSpecification: [
+                    {
+                      "@type": "OpeningHoursSpecification",
+                      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                      opens: "09:00",
+                      closes: "18:00",
+                    },
+                  ],
                   priceRange: "₽₽",
+                  hasOfferCatalog: {
+                    "@type": "OfferCatalog",
+                    name: "Услуги остекления",
+                    itemListElement: SERVICES.map((svc) => ({
+                      "@type": "Offer",
+                      itemOffered: {
+                        "@type": "Service",
+                        name: svc.name,
+                        url: absoluteUrl(`/uslugi/${svc.slug}`),
+                      },
+                    })),
+                  },
                   contactPoint: {
                     "@type": "ContactPoint",
-                    telephone: "+7 (962) 072-76-34",
-                    email: "yuri6464@mail.ru",
+                    telephone: SITE.phoneTel,
+                    email: SITE.email,
                     contactType: "customer service",
                     areaServed: "Красноярск",
                     availableLanguage: "Russian",
@@ -86,7 +117,7 @@ useHead({
                   "@type": "WebSite",
                   "@id": `${siteUrl}/#website`,
                   url: siteUrl,
-                  name: "Окна Арсенал",
+                  name: SITE.name,
                   publisher: { "@id": `${siteUrl}/#organization` },
                   inLanguage: "ru-RU",
                 },

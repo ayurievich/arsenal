@@ -20,6 +20,8 @@ export function usePageSeo(input: PageSeoInput) {
     ogImage: image,
     ogType: input.type || "website",
     ogUrl: canonical,
+    ogLocale: "ru_RU",
+    ogSiteName: "Окна Арсенал",
     twitterCard: "summary_large_image",
     twitterTitle: input.title,
     twitterDescription: input.description,
