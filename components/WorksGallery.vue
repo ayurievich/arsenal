@@ -8,14 +8,17 @@
           :aria-label="`Открыть фото: ${item.title}`"
           @click="open(index)"
         >
-          <img
-            :src="item.thumb"
-            :alt="item.alt"
-            loading="lazy"
-            decoding="async"
-            width="720"
-            height="720"
-          />
+          <picture>
+            <source :srcset="webpSrc(item.thumb)" type="image/webp" />
+            <img
+              :src="item.thumb"
+              :alt="item.alt"
+              loading="lazy"
+              decoding="async"
+              width="720"
+              height="720"
+            />
+          </picture>
           <span class="works-gallery__caption">{{ item.title }}</span>
         </button>
       </li>
@@ -42,13 +45,26 @@
           ‹
         </button>
         <figure class="works-lightbox__figure">
-          <img
-            :src="current?.src"
-            :alt="current?.alt"
-            decoding="async"
-          />
+          <picture>
+            <source v-if="current" :srcset="webpSrc(current.src)" type="image/webp" />
+            <img
+              :src="current?.src"
+              :alt="current?.alt"
+              decoding="async"
+              width="768"
+              height="984"
+            />
+          </picture>
           <figcaption>
-            <span>{{ current?.title }}</span>
+            <span>
+              {{ current?.title }}
+              <NuxtLink
+                v-if="currentService"
+                :to="`/uslugi/${current!.serviceSlug}`"
+                class="works-lightbox__service"
+                >Смотрите услугу: {{ currentService.name }} →</NuxtLink
+              >
+            </span>
             <span class="works-lightbox__count">{{ (active ?? 0) + 1 }} / {{ items.length }}</span>
           </figcaption>
         </figure>
@@ -67,6 +83,7 @@
 
 <script setup lang="ts">
 import type { WorkItem } from "~/data/works";
+import { findService } from "~/data/services";
 
 const props = withDefaults(
   defineProps<{
@@ -76,8 +93,19 @@ const props = withDefaults(
   { compact: false },
 );
 
+/**
+ * Путь к webp-версии по пути к jpg/png. Файлы рядом с оригиналом —
+ * их генерирует `npm run thumbs` (см. docs/works-photos.md).
+ */
+function webpSrc(src: string) {
+  return src.replace(/\.(jpe?g|png)$/i, ".webp");
+}
+
 const active = ref<number | null>(null);
 const current = computed(() => (active.value === null ? null : props.items[active.value]));
+const currentService = computed(() =>
+  current.value ? findService(current.value.serviceSlug) : null,
+);
 
 function open(index: number) {
   active.value = index;
@@ -158,6 +186,12 @@ onBeforeUnmount(() => {
   aspect-ratio: 4 / 5;
   text-align: left;
 
+  picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
   img {
     width: 100%;
     height: 100%;
@@ -207,6 +241,11 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 12px;
 
+  picture {
+    display: block;
+    min-width: 0;
+  }
+
   img {
     display: block;
     max-width: 100%;
@@ -230,6 +269,14 @@ onBeforeUnmount(() => {
 .works-lightbox__count {
   opacity: 0.65;
   white-space: nowrap;
+}
+
+.works-lightbox__service {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--color-accent-soft, #9fc6e8);
+  font-weight: 600;
+  font-size: 0.875rem;
 }
 
 .works-lightbox__close,
